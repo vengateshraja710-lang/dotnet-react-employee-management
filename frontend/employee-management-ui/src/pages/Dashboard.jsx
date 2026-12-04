@@ -1,79 +1,48 @@
+import { useEffect, useState } from 'react';
+import employeeService from '../services/employeeService';
 
-import { Link } from 'react-router-dom';
+function Dashboard() {
+  const [employees, setEmployees] = useState([]);
+  const [error, setError] = useState('');
 
-const Dashboard = () => {
-  const stats = [
-    { title: 'Total Employees', value: 120, icon: '👥' },
-    { title: 'Active Employees', value: 105, icon: '✅' },
-    { title: 'Inactive Employees', value: 15, icon: '⏸️' },
-    { title: 'Departments', value: 8, icon: '🏢' }
-  ];
+  useEffect(() => {
+    employeeService.getAll()
+      .then((response) => setEmployees(response.data))
+      .catch(() => setError('Unable to load dashboard data.'));
+  }, []);
 
-  const departments = [
-    { name: 'IT', count: 35 },
-    { name: 'HR', count: 15 },
-    { name: 'Finance', count: 20 },
-    { name: 'Marketing', count: 25 },
-    { name: 'Sales', count: 25 }
-  ];
+  const activeEmployees = employees.filter(
+    (employee) => employee.isActive
+  ).length;
+
+  const departments = new Set(
+    employees.map((employee) => employee.department)
+  ).size;
 
   return (
-    <div className="dashboard-container">
+    <div className="dashboard">
+      <h1>Employee Management Dashboard</h1>
 
-      <aside className="sidebar">
-        <h2>EMS</h2>
+      {error && <p>{error}</p>}
 
-        <nav>
-          <Link to="/">Dashboard</Link>
-          <Link to="/employees">Employees</Link>
-          <Link to="/employees/add">Add Employee</Link>
-        </nav>
-      </aside>
+      <div className="dashboard-cards">
+        <div className="stat-card">
+          <h3>Total Employees</h3>
+          <p>{employees.length}</p>
+        </div>
 
-      <main className="dashboard-content">
+        <div className="stat-card">
+          <h3>Active Employees</h3>
+          <p>{activeEmployees}</p>
+        </div>
 
-        <header className="dashboard-header">
-          <div>
-            <h1>Dashboard</h1>
-            <p>Welcome to Employee Management System</p>
-          </div>
-
-          <Link to="/employees/add" className="primary-button">
-            + Add Employee
-          </Link>
-        </header>
-
-        <section className="stats-grid">
-          {stats.map((item) => (
-            <div className="stat-card" key={item.title}>
-              <span className="stat-icon">{item.icon}</span>
-              <h3>{item.title}</h3>
-              <h2>{item.value}</h2>
-            </div>
-          ))}
-        </section>
-
-        <section className="department-section">
-          <h2>Department Overview</h2>
-
-          {departments.map((department) => (
-            <div
-              className="department-row"
-              key={department.name}
-            >
-              <span>{department.name}</span>
-              <strong>{department.count} Employees</strong>
-            </div>
-          ))}
-        </section>
-
-        <footer>
-          <p>Employee Management System | Version 1.0</p>
-        </footer>
-
-      </main>
+        <div className="stat-card">
+          <h3>Departments</h3>
+          <p>{departments}</p>
+        </div>
+      </div>
     </div>
   );
-};
+}
 
 export default Dashboard;
