@@ -1,4 +1,3 @@
-
 using EmployeeManagement.API.Data;
 using EmployeeManagement.API.DTOs;
 using EmployeeManagement.API.Models;
@@ -7,8 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EmployeeManagement.API.Controllers;
 
-[Route("api/[controller]")]
 [ApiController]
+[Route("api/[controller]")]
 public class EmployeesController : ControllerBase
 {
     private readonly AppDbContext _context;
@@ -18,54 +17,33 @@ public class EmployeesController : ControllerBase
         _context = context;
     }
 
-    // GET: api/employees
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<EmployeeDto>>> GetEmployees()
+    public async Task<IActionResult> GetAll()
     {
-        var employees = await _context.Employees
-            .Select(e => new EmployeeDto
-            {
-                Id = e.Id,
-                FirstName = e.FirstName,
-                LastName = e.LastName,
-                Email = e.Email,
-                Department = e.Department,
-                Salary = e.Salary,
-                DateOfJoining = e.DateOfJoining,
-                IsActive = e.IsActive
-            })
-            .ToListAsync();
-
+        var employees = await _context.Employees.ToListAsync();
         return Ok(employees);
     }
 
-    // GET: api/employees/5
-    [HttpGet("{id:int}")]
-    public async Task<ActionResult<EmployeeDto>> GetEmployee(int id)
+    [HttpGet("{id}")]
+    public async Task<IActionResult> GetById(int id)
     {
         var employee = await _context.Employees.FindAsync(id);
 
         if (employee == null)
-            return NotFound();
+            return NotFound(new { message = "Employee not found." });
 
-        return Ok(new EmployeeDto
-        {
-            Id = employee.Id,
-            FirstName = employee.FirstName,
-            LastName = employee.LastName,
-            Email = employee.Email,
-            Department = employee.Department,
-            Salary = employee.Salary,
-            DateOfJoining = employee.DateOfJoining,
-            IsActive = employee.IsActive
-        });
+        return Ok(employee);
     }
 
-    // POST: api/employees
     [HttpPost]
-    public async Task<ActionResult<EmployeeDto>> CreateEmployee(
-        CreateEmployeeDto dto)
+    public async Task<IActionResult> Create(CreateEmployeeDto dto)
     {
+        var emailExists = await _context.Employees
+            .AnyAsync(e => e.Email == dto.Email);
+
+        if (emailExists)
+            return Conflict(new { message = "Email already exists." });
+
         var employee = new Employee
         {
             FirstName = dto.FirstName,
@@ -73,38 +51,33 @@ public class EmployeesController : ControllerBase
             Email = dto.Email,
             Department = dto.Department,
             Salary = dto.Salary,
-            DateOfJoining = dto.DateOfJoining
+            DateOfJoining = dto.DateOfJoining,
+            IsActive = dto.IsActive
         };
 
         _context.Employees.Add(employee);
         await _context.SaveChangesAsync();
 
         return CreatedAtAction(
-            nameof(GetEmployee),
+            nameof(GetById),
             new { id = employee.Id },
-            new EmployeeDto
-            {
-                Id = employee.Id,
-                FirstName = employee.FirstName,
-                LastName = employee.LastName,
-                Email = employee.Email,
-                Department = employee.Department,
-                Salary = employee.Salary,
-                DateOfJoining = employee.DateOfJoining,
-                IsActive = employee.IsActive
-            });
+            employee
+        );
     }
 
-    // PUT: api/employees/5
-    [HttpPut("{id:int}")]
-    public async Task<IActionResult> UpdateEmployee(
-        int id,
-        UpdateEmployeeDto dto)
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(int id, UpdateEmployeeDto dto)
     {
         var employee = await _context.Employees.FindAsync(id);
 
         if (employee == null)
-            return NotFound();
+            return NotFound(new { message = "Employee not found." });
+
+        var emailExists = await _context.Employees
+            .AnyAsync(e => e.Email == dto.Email && e.Id != id);
+
+        if (emailExists)
+            return Conflict(new { message = "Email already exists." });
 
         employee.FirstName = dto.FirstName;
         employee.LastName = dto.LastName;
@@ -116,17 +89,16 @@ public class EmployeesController : ControllerBase
 
         await _context.SaveChangesAsync();
 
-        return NoContent();
+        return Ok(employee);
     }
 
-    // DELETE: api/employees/5
-    [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeleteEmployee(int id)
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> Delete(int id)
     {
         var employee = await _context.Employees.FindAsync(id);
 
         if (employee == null)
-            return NotFound();
+            return NotFound(new { message = "Employee not found." });
 
         _context.Employees.Remove(employee);
         await _context.SaveChangesAsync();
