@@ -1,10 +1,6 @@
 Employee Management System
 
-A full-stack Employee Management System built with React, ASP.NET Core Web API, and PostgreSQL.
-
-Project Overview
-
-This project is designed to manage employee information through a modern web application with a RESTful backend API and a relational database.
+A Full Stack Employee Management System built using React.js, ASP.NET Core Web API, Entity Framework Core, and PostgreSQL.
 
 Technology Stack
 
@@ -14,75 +10,106 @@ Frontend
 * JavaScript
 * HTML5
 * CSS3
+* Axios
+* React Router
+* Vite
 
 Backend
 
 * C#
 * ASP.NET Core Web API
 * Entity Framework Core
+* REST API
+* Swagger / OpenAPI
 
 Database
 
 * PostgreSQL
 
-Tools & DevOps
+Features
 
-* Git
-* GitHub
-* Docker (planned)
-* Azure DevOps (planned)
-
-Planned Features
-
-* Employee listing
+* Employee Dashboard
+* View all employees
 * Add new employees
-* Update employee details
+* Edit employee details
 * Delete employees
-* View employee information
+* Search employees
+* Filter employees by department
+* Employee status management
+* Form validation
+* Duplicate email validation
 * REST API integration
-* PostgreSQL database integration
-* Input validation and error handling
+* Responsive frontend styling
 
-Planned Architecture
+Project Architecture
 
 React Frontend
       |
-      v
+      | Axios HTTP Requests
+      |
 ASP.NET Core Web API
       |
-      v
-Entity Framework Core
+      | Entity Framework Core
       |
-      v
 PostgreSQL Database
 
 Project Structure
 
 dotnet-react-employee-management/
 │
-├── frontend/
 ├── backend/
+│   └── EmployeeManagement.API/
+│       ├── Controllers/
+│       ├── Data/
+│       ├── DTOs/
+│       ├── Models/
+│       ├── Program.cs
+│       └── appsettings.json
+│
+├── frontend/
+│   └── employee-management-ui/
+│       ├── src/
+│       │   ├── pages/
+│       │   ├── services/
+│       │   ├── styles/
+│       │   ├── App.jsx
+│       │   └── main.jsx
+│       ├── index.html
+│       ├── package.json
+│       └── vite.config.js
+│
 ├── database/
-├── docs/
+│   └── schema.sql
+│
 └── README.md
+
+API Endpoints
+
+Method	Endpoint	Description
+GET	/api/employees	Get all employees
+GET	/api/employees/{id}	Get employee by ID
+POST	/api/employees	Create employee
+PUT	/api/employees/{id}	Update employee
+DELETE	/api/employees/{id}	Delete employee
+
+Future Enhancements
+
+* Authentication and authorization
+* Role-based access control
+* Pagination and sorting
+* Advanced employee reporting
+* Docker containerization
+* Azure deployment
+* CI/CD automation
 
 Project Status
 
-* [x]	Repository created
-* [x]	Initial documentation
-* [ ]	Frontend development
-* [ ]	Backend API development
-* [ ]	Database integration
-* [ ]	Testing
-* [ ]	Docker configuration
-* [ ]	Azure CI/CD deployment
+Source code and initial documentation added to GitHub.
+
+Build, execution, integration testing, and deployment are pending until a development laptop is available.
 
 Author
 
-Vengatesh R
+.NET Backend Developer | Full Stack Developer in Progress
 
-GitHub: https://github.com/vengateshraja710-lang
-
-Note
-
-This project is currently under development. Build, execution, and testing will be performed when a development laptop is available.
+Technologies: C#, ASP.NET Core, React.js, PostgreSQL, SQL
