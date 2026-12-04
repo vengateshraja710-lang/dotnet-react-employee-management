@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import employeeService from '../services/employeeService';
 
 function Employees() {
@@ -8,46 +9,59 @@ function Employees() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    loadEmployees();
-  }, []);
-
   const loadEmployees = async () => {
     try {
       const response = await employeeService.getAll();
       setEmployees(response.data);
-    } catch (error) {
-      setError('Unable to load employees. Please try again.');
+      setError('');
+    } catch {
+      setError('Unable to load employees.');
     } finally {
       setLoading(false);
     }
   };
 
+  useEffect(() => {
+    loadEmployees();
+  }, []);
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this employee?')) {
+      return;
+    }
+
+    try {
+      await employeeService.delete(id);
+      setEmployees((previous) =>
+        previous.filter((employee) => employee.id !== id)
+      );
+    } catch {
+      setError('Unable to delete employee.');
+    }
+  };
+
   const filteredEmployees = employees.filter((employee) => {
-    const fullName =
+    const name =
       `${employee.firstName} ${employee.lastName}`.toLowerCase();
 
-    const matchesSearch =
-      fullName.includes(search.toLowerCase()) ||
-      employee.email.toLowerCase().includes(search.toLowerCase());
-
-    const matchesDepartment =
-      department === 'All' ||
-      employee.department === department;
-
-    return matchesSearch && matchesDepartment;
+    return (
+      (name.includes(search.toLowerCase()) ||
+        employee.email.toLowerCase().includes(search.toLowerCase())) &&
+      (department === 'All' || employee.department === department)
+    );
   });
 
   if (loading) return <p>Loading employees...</p>;
-
-  if (error) return <p>{error}</p>;
 
   return (
     <div className="employees-page">
       <h1>Employees</h1>
 
+      {error && <p>{error}</p>}
+
+      <Link to="/employees/add">Add Employee</Link>
+
       <input
-        type="text"
         placeholder="Search employees..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
@@ -64,22 +78,22 @@ function Employees() {
         <option value="Sales">Sales</option>
       </select>
 
-      <div className="employee-list">
-        {filteredEmployees.map((employee) => (
-          <div key={employee.id} className="employee-card">
-            <h3>
-              {employee.firstName} {employee.lastName}
-            </h3>
-            <p>{employee.email}</p>
-            <p>{employee.department}</p>
-            <p>{employee.isActive ? 'Active' : 'Inactive'}</p>
-          </div>
-        ))}
-      </div>
+      {filteredEmployees.map((employee) => (
+        <div key={employee.id} className="employee-card">
+          <h3>{employee.firstName} {employee.lastName}</h3>
+          <p>{employee.email}</p>
+          <p>{employee.department}</p>
+          <p>{employee.isActive ? 'Active' : 'Inactive'}</p>
 
-      {filteredEmployees.length === 0 && (
-        <p>No employees found.</p>
-      )}
+          <Link to={`/employees/edit/${employee.id}`}>Edit</Link>
+
+          <button onClick={() => handleDelete(employee.id)}>
+            Delete
+          </button>
+        </div>
+      ))}
+
+      {filteredEmployees.length === 0 && <p>No employees found.</p>}
     </div>
   );
 }
